@@ -21,5 +21,66 @@
 <dialog id="sheet"></dialog>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
+<style>
+.wc{display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:1.586;border-radius:22px;padding:16px;margin-top:12px;text-align:left;color:#fff;text-shadow:0 1px 4px #000a;background-size:cover;background-position:center}
+.wc div{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.wa{display:flex;gap:8px;margin-top:8px}.wa button{flex:1}
+.sw{width:44px;height:32px;border-radius:10px}input[type=color]{height:46px;padding:4px}
+</style>
+<script>
+(() => {
+const PRESET = [['#f8a93a','#be3f04'],['#3b0a8f','#1747d1'],['#0f766e','#34d399'],['#9d174d','#f472b6'],['#111827','#4b5563'],['#0c4a6e','#38bdf8']];
+const DIR = [[0,'↑'],[45,'↗'],[90,'→'],[135,'↘'],[180,'↓'],[225,'↙'],[270,'←'],[315,'↖']];
+let open = '';
+const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+const design = (w, i) => w.design || {c1: PRESET[i % 6][0], c2: PRESET[i % 6][1], deg: 135, solid: false, img: ''};
+const paint = d => {
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.img)) return `background-image:url(${d.img})`;
+  const a = hex(d.c1, '#444444'), b = d.solid ? a : hex(d.c2, '#222222');
+  return `background-image:linear-gradient(${Number(d.deg) || 0}deg,${a},${b})`;
+};
+const face = (w, d) => `<div><span>👛 ${esc(w.nama)}</span><span>${rp(bal(w))}</span></div><small style="color:#fff">${esc(w.nama)}</small>`;
+views.wallets = () => `<h1>Dompet</h1><div class="card"><div class="row"><small>Saldo dompet</small><button data-act="hide" aria-label="Sembunyikan nominal">${S.hide ? '🙈' : '👁️'}</button></div><b class="big" id="total" data-n="${total()}">${rp(total())}</b></div>
+  ${S.wallets.map((w, i) => `<button class="wc" data-act="pick" data-id="${esc(w.id)}" style="${paint(design(w, i))}">${face(w)}</button>${open === w.id ? `<div class="wa"><button data-act="detail" data-id="${esc(w.id)}">ⓘ Detail</button><button data-act="design" data-id="${esc(w.id)}">🎨 Desain kartu</button><button data-act="wallet" data-id="${esc(w.id)}">✏️ Ubah</button></div>` : ''}`).join('')}
+  <div class="chips"><button data-act="wallet">➕ Dompet baru</button></div>`;
+acts.pick = id => { open = open === id ? '' : id; render(); };
+acts.detail = id => { q = wName(id); fType = ''; page = 'history'; render(); };
+acts.design = id => {
+  const i = S.wallets.findIndex(w => w.id === id), w = S.wallets[i], d = {...design(w, i)};
+  const box = sheet(`<h2>Desain kartu</h2><div class="wc" id="pv">${face(w)}</div>
+    <div class="chips"><button type="button" data-s="1">Polos</button><button type="button" data-s="">Gradien</button></div>
+    <div class="grid"><label>Warna 1<input type="color" id="c1"></label><label id="l2">Warna 2<input type="color" id="c2"></label></div>
+    <div id="dirs"><label>Arah gradien</label><div class="chips">${DIR.map(([v, a]) => `<button type="button" data-deg="${v}">${a}</button>`).join('')}</div></div>
+    <label>Pilihan siap pakai</label><div class="chips">${PRESET.map((p, n) => `<button type="button" class="sw" data-p="${n}" aria-label="Pilihan ${n + 1}" style="background:linear-gradient(135deg,${p})"></button>`).join('')}</div>
+    <label>Unggah gambar sendiri<input type="file" id="cimg" accept="image/*"></label>`, () => { w.design = d; });
+  const $$ = s => box.querySelectorAll(s), get = s => box.querySelector(s);
+  const show = () => {
+    get('#pv').style.cssText = paint(d);
+    get('#c1').value = hex(d.c1, '#444444'); get('#c2').value = hex(d.c2, '#222222');
+    get('#l2').hidden = get('#dirs').hidden = !!d.solid;
+    $$('[data-s]').forEach(b => b.classList.toggle('on', !!b.dataset.s === !!d.solid));
+    $$('[data-deg]').forEach(b => b.classList.toggle('on', +b.dataset.deg === d.deg));
+  };
+  const set = change => { Object.assign(d, {img: ''}, change); show(); };
+  get('#c1').oninput = e => set({c1: e.target.value});
+  get('#c2').oninput = e => set({c2: e.target.value});
+  $$('[data-s]').forEach(b => b.onclick = () => set({solid: !!b.dataset.s}));
+  $$('[data-deg]').forEach(b => b.onclick = () => set({deg: +b.dataset.deg}));
+  $$('[data-p]').forEach(b => b.onclick = () => set({c1: PRESET[b.dataset.p][0], c2: PRESET[b.dataset.p][1], solid: false}));
+  get('#cimg').onchange = e => {
+    const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1260; c.height = 794;
+      const k = Math.max(1260 / img.width, 794 / img.height);
+      c.getContext('2d').drawImage(img, (1260 - img.width * k) / 2, (794 - img.height * k) / 2, img.width * k, img.height * k);
+      d.img = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(url); show();
+    };
+    img.onerror = () => alert('Gambar tidak bisa dibaca.');
+    img.src = url;
+  };
+  show();
+};
+})();
+</script>
 </body>
 </html>
