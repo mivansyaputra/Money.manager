@@ -1,0 +1,35 @@
+:root{--bg:#0d1214;--card:#172023;--soft:#232f33;--ink:#eef3f2;--mut:#93a5a5;--accent:#e0806a;--in:#5cc9a0;--out:#ee7b6b}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink);color-scheme:dark;padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom))}
+main,#sheet{max-width:480px}main{margin:auto;padding:16px;animation:up .25s ease-out}
+h1{font-size:1.3rem}h2{font-size:.95rem;margin:20px 0 6px;color:var(--mut)}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:var(--soft);border-radius:14px;padding:9px 13px;cursor:pointer;transition:transform .15s}button:active{transform:scale(.94)}
+input,select{width:100%;padding:12px;border:1px solid var(--soft);border-radius:14px;background:var(--bg)}
+input[name=amt]{font-size:1.8rem;text-align:center}
+label{display:block;font-size:.8rem;color:var(--mut);margin-top:10px}
+.primary{background:var(--accent);color:#1b0e0b;font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+.big{display:block;font-size:1.9rem}small,.mut{color:var(--mut)}.in{color:var(--in)}.out{color:var(--out)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid b{display:block}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.quick button{font-size:1.3rem;padding:10px 0}.quick span{display:block;font-size:.7rem}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row>.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.on{background:var(--ink);color:var(--bg)}
+.stack .card{width:100%;text-align:left;height:100px;margin-top:-30px;display:flex;justify-content:space-between;align-items:flex-start;box-shadow:0 -6px 16px #0007}
+.stack .card:first-child{margin-top:10px}.stack .card:last-child{height:150px}
+.bar{height:7px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--in);animation:fill .35s ease-out}.bar i.over{background:var(--out)}
+.ring{width:150px;height:150px;border-radius:50%;margin:8px auto;display:grid;place-items:center}.ring span{width:120px;height:120px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-weight:700;font-size:1.3rem}
+.cols{display:flex;height:110px;gap:12px;align-items:flex-end}.cols div{flex:1;display:flex;gap:3px;height:100%;align-items:flex-end}.cols i{flex:1;border-radius:4px;background:var(--in);animation:grow .35s ease-out}.cols i+i{background:var(--out)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.85rem}.cal span{padding:6px 0;border-radius:10px}.cal .has{background:var(--soft)}.cal .now{background:var(--accent);color:#1b0e0b}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:456px;margin:auto;display:flex;gap:10px;z-index:2}
+nav div{flex:1;display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--soft);border-radius:40px;padding:6px}
+nav button{background:none;font-size:1.25rem;border-radius:30px}nav .on{background:var(--soft)}
+nav .add{width:60px;background:var(--accent);color:#1b0e0b;font-size:1.9rem;border-radius:50%}
+dialog{border:0;padding:0;width:100%;margin:auto auto 0;border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);max-height:92dvh}
+dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#000a}
+form{padding:16px}.foot{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px}.foot .primary{flex:1}
+.err{color:var(--out);margin-top:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:100px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px;display:none;justify-content:space-between;align-items:center;z-index:3}#toast.show{display:flex;animation:up .2s}
+@keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes fill{from{width:0}}@keyframes grow{from{height:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.update{position:fixed;top:calc(8px + env(safe-area-inset-top));left:16px;right:16px;z-index:4}
