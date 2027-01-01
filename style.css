@@ -33,3 +33,29 @@ form{padding:16px}.foot{position:sticky;bottom:0;background:var(--card);padding:
 @keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes fill{from{width:0}}@keyframes grow{from{height:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .update{position:fixed;top:calc(8px + env(safe-area-inset-top));left:16px;right:16px;z-index:4}
+
+/* Tema claymorphism. Hapus dari baris ini untuk kembali ke tema gelap. */
+:root{--bg:#e9e6f6;--card:#f5f3fd;--soft:#ddd8f1;--ink:#2d2944;--mut:#655f80;--accent:#ff9f86;--in:#1d7f5c;--out:#c0453a;
+--clay:8px 10px 22px #8a80b840,inset -4px -5px 9px #8a80b82e,inset 4px 4px 9px #fff;
+--puff:4px 5px 11px #8a80b84d,inset -3px -3px 6px #00000018,inset 3px 3px 6px #ffffffb0}
+body{color-scheme:light}
+.card{border-radius:28px;box-shadow:var(--clay)}
+button{border-radius:20px;box-shadow:var(--puff)}
+button:active{box-shadow:inset 4px 4px 10px #00000026}
+input,select{border:0;border-radius:18px;box-shadow:inset 3px 4px 8px #8a80b840,inset -3px -3px 7px #fff}
+nav div{border:0;box-shadow:var(--clay)}
+nav div button,nav .on{box-shadow:none}
+nav .on{box-shadow:inset 3px 3px 7px #8a80b850}
+.primary,nav .add{box-shadow:var(--puff)}
+button.wc{border-radius:30px;box-shadow:8px 10px 20px #8a80b855,inset -5px -6px 12px #0000002e,inset 5px 5px 12px #ffffff55}
+dialog,form .foot{background:var(--bg)}
+dialog{border-radius:34px 34px 0 0}
+.bar{box-shadow:inset 2px 2px 4px #8a80b855}
+.cal .has{box-shadow:var(--puff)}
+
+/* Mode gelap */
+:root[data-theme=dark]{--bg:#191725;--card:#26233a;--soft:#37334f;--ink:#efedfa;--mut:#aaa5c6;--in:#5cc9a0;--out:#ff8d7e;
+--clay:8px 10px 22px #0008,inset -4px -5px 9px #0004,inset 3px 3px 8px #ffffff14;
+--puff:4px 5px 11px #0007,inset -3px -3px 6px #0004,inset 2px 2px 5px #ffffff22}
+:root[data-theme=dark] body{color-scheme:dark}
+:root[data-theme=dark] input,:root[data-theme=dark] select{box-shadow:inset 3px 4px 8px #0007,inset -2px -2px 6px #ffffff12}

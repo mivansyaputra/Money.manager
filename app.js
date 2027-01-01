@@ -90,7 +90,7 @@ const views = {
     const top = Object.entries(used).sort((a, b) => b[1] - a[1]);
     if (top.length > 6) top.splice(5, Infinity, ['Kategori lain', top.slice(5).reduce((t, x) => t + x[1], 0)]);
     let at = 0;
-    const ring = top.map(([, n], i) => `${colors[i]} ${at}% ${at += n / out * 100}%`).join() || '#232f33 0 100%';
+    const ring = top.map(([, n], i) => `${colors[i]} ${at}% ${at += n / out * 100}%`).join() || 'var(--soft) 0 100%';
     const late = S.tx.length && Date.now() - (S.lastBackup || S.first) > 7 * 864e5;
     return `<div class="row"><h1>Dompetku</h1><div><button data-act="hide" aria-label="Sembunyikan nominal">${S.hide ? '🙈' : '👁️'}</button> <button data-go="set" aria-label="Pengaturan">⚙️</button></div></div>
     ${late ? '<div class="card">⚠️ Belum backup lebih dari 7 hari. <button data-act="backup">Backup</button></div>' : ''}
@@ -103,7 +103,7 @@ const views = {
     <div class="stack">${S.wallets.map((w, i) => `<button class="card" data-act="wallet" data-id="${esc(w.id)}" style="background:hsl(${(i * 55 + 12) % 360} 45% 32%)"><span>👛 ${esc(w.nama)}</span><b>${rp(bal(w))}</b></button>`).join('')}</div><div class="chips"><button data-act="wallet">➕ Dompet baru</button></div>`,
   stats: () => `<h1>Statistik</h1>${monthInput()}${card('Kekayaan', `<b class="big">${rp(total())}</b>${worth()}`)}${card('Arus kas', columns())}`,
   subs: () => `<h1>Langganan</h1>${S.subs.map(s => `<div class="card row"><span class="grow">${esc(s.nama)}<br><small>${rp(s.amt)}</small></span><button data-act="pay" data-id="${s.id}">✅ Bayar</button><button data-act="sub" data-id="${s.id}">✏️</button></div>`).join('')}<div class="chips"><button data-act="sub">➕ Tambah</button></div>`,
-  set: () => `<h1>Pengaturan</h1>${[['backup','💾 Backup sekarang'],['import','📥 Impor JSON'],['csv','📄 Ekspor CSV']].map(([a, l]) => `<button class="card" style="width:100%;text-align:left" data-act="${a}">${l}</button>`).join('')}`,
+  set: () => `<h1>Pengaturan</h1><div class="card"><small>Tampilan</small><div class="chips">${Object.entries(THEMES).map(([k, v]) => `<button data-act="theme" data-id="${k}" class="${(S.theme || 'auto') === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>${[['backup','💾 Backup sekarang'],['import','📥 Impor JSON'],['csv','📄 Ekspor CSV']].map(([a, l]) => `<button class="card" style="width:100%;text-align:left" data-act="${a}">${l}</button>`).join('')}`,
   history: () => `<h1>Riwayat</h1><label>Bulan<input type="month" id="month" value="${month}"></label>
     <label>Cari<input id="q" value="${esc(q)}" placeholder="kategori, catatan, dompet"></label>
     <label>Jenis<select id="ftype">${opts([['','Semua'],['out','Pengeluaran'],['in','Pemasukan'],['move','Pindah dana'],['save','Ditabung']], fType)}</select></label>
@@ -128,7 +128,16 @@ const views = {
   }).join('') || '<p class="card">Belum ada target.</p>'}`
 };
 
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const THEMES = {auto: 'Ikut HP', light: 'Terang', dark: 'Gelap'};
+function applyTheme() {
+  const t = S.theme && S.theme !== 'auto' ? S.theme : dark.matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  $('meta[name=theme-color]').content = t === 'dark' ? '#191725' : '#e9e6f6';
+}
+dark.addEventListener('change', () => S && applyTheme());
 function render() {
+  applyTheme();
   $('#view').innerHTML = ico(views[page]()) + '<input type="file" id="file" accept=".json,.txt" hidden>';
   document.querySelectorAll('nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === page));
 }
@@ -306,6 +315,7 @@ const acts = {
     if (await save()) toast('Dihapus', () => { S.tx.splice(i, 0, x); save(); });
   },
   hide() { S.hide = !S.hide; save(); },
+  theme(t) { S.theme = t; save(); },
   wallet: walletSheet, goal: goalSheet, sub: subSheet,
   setor: id => txSheet({type: 'save', goal: id}),
   async pay(id) {
