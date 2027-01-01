@@ -59,3 +59,24 @@ dialog{border-radius:34px 34px 0 0}
 --puff:4px 5px 11px #0007,inset -3px -3px 6px #0004,inset 2px 2px 5px #ffffff22}
 :root[data-theme=dark] body{color-scheme:dark}
 :root[data-theme=dark] input,:root[data-theme=dark] select{box-shadow:inset 3px 4px 8px #0007,inset -2px -2px 6px #ffffff12}
+
+/* Warna ungu */
+:root{--bg:#eeeafd;--card:#fbfaff;--soft:#e4defb;--ink:#231b4b;--mut:#68618f;--accent:#8452f0}
+:root[data-theme=dark]{--bg:#17122c;--card:#251e45;--soft:#372d66;--ink:#f1eeff;--mut:#b0a9d6}
+main{animation:none}
+.primary,nav .add{color:#fff}
+.bar i{background:var(--accent)}
+svg polyline{stroke:var(--accent)}
+#view .grid.card{background:linear-gradient(145deg,#9d6cf8,#7a45e6);color:#fff}
+#view .grid.card small,#view .grid.card .out{color:#fff}
+#view .grid.card .in{color:#e4ff7a}
+#view .grid.card b{font-size:1.15rem}
+.quick button:nth-child(1){background:#ffdcc2}.quick button:nth-child(2){background:#e6f7a8}.quick button:nth-child(3){background:#cfe2ff}.quick button:nth-child(4){background:#ffd3e4}
+.quick button{color:#231b4b}
+#ob .art{background:linear-gradient(135deg,#8452f0,#c3a6ff)}
+/* Tab bar */
+nav div button{display:flex;align-items:center;padding:9px 11px;transition:background .25s}
+nav .on{color:var(--accent);background:var(--soft)}
+.l{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:.8rem;font-weight:700;transition:max-width .25s,opacity .25s,margin .25s}
+.on .l{max-width:80px;opacity:1;margin-left:6px}
+.w{display:inline-block}

@@ -133,7 +133,7 @@ const THEMES = {auto: 'Ikut HP', light: 'Terang', dark: 'Gelap'};
 function applyTheme() {
   const t = S.theme && S.theme !== 'auto' ? S.theme : dark.matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
-  $('meta[name=theme-color]').content = t === 'dark' ? '#191725' : '#e9e6f6';
+  $('meta[name=theme-color]').content = t === 'dark' ? '#17122c' : '#eeeafd';
 }
 dark.addEventListener('change', () => S && applyTheme());
 function render() {
