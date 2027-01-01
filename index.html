@@ -83,5 +83,90 @@ acts.design = id => {
 };
 })();
 </script>
+<style>
+#ob{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));max-width:480px;margin:auto;overflow:auto}
+#ob .skip{align-self:flex-end;background:none;color:var(--mut)}
+#ob .art{margin:auto;width:150px;height:150px;border-radius:40px;background:linear-gradient(135deg,#e0806a,#5cc9a0);display:grid;place-items:center;color:#fff}#ob .art .i{width:72px;height:72px}
+#ob h1{margin:16px 0 8px;font-size:1.7rem}
+#ob .end{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--soft)}.dots i.on{width:22px}
+#ob.tour{background:none;max-width:none;overflow:hidden;padding:0}
+.spot{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax #000c;outline:2px solid var(--accent)}
+.tip{position:fixed;left:16px;right:16px;max-width:420px;margin:auto}
+</style>
+<script>
+(() => {
+const SLIDES = [['plus','Catat dalam hitungan detik','Tekan tombol tambah, atau ketik "makan 35rb tunai".'],['wallet','Semua dompet di satu tempat','Tunai, bank, dan e-wallet, dengan desain kartu sendiri.'],['down','Datamu tinggal di HP','Tidak ada server. Backup rutin, karena data bisa hilang bersama HP.']];
+const PICKS = {budget:'Anggaran', goals:'Target', subs:'Langganan', flow:'Arus kas'};
+const TOUR = [['nav .add','Catat pemasukan, pengeluaran, atau transfer di sini.'],['nav [data-go="wallets"]','Atur saldo dan desain dompet di sini.'],['[data-act="hide"]','Sembunyikan nominal saat ada orang di dekatmu.']];
+const TIPS = {history:'Gunakan kolom Cari, atau ikon pensil untuk mengubah transaksi.', wallets:'Ketuk kartu untuk melihat Detail, Desain, dan Ubah.', budget:'Ketuk satu kategori untuk memberi batas bulanan.', goals:'Buat target, lalu tekan Setor untuk menabung.'};
+let el, busy = false;
+const ob = () => S.ob || (S.ob = {picks: [], tips: {}});
+const dots = n => `<div class="dots">${[0,1,2].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`;
+function screen(html) {
+  if (!el) { el = document.createElement('div'); el.id = 'ob'; document.body.append(el); }
+  el.className = ''; el.innerHTML = `<button class="skip">Lewati</button>${html}`;
+  el.querySelector('.skip').onclick = finish;
+}
+const next = fn => el.querySelector('.primary').onclick = fn;
+function finish() { el?.remove(); el = null; busy = false; ob().done = true; page = 'home'; save(); }
+function slide(n) {
+  const [icon, h, p] = SLIDES[n];
+  screen(`<div class="art">${ic(icon)}</div><h1>${h}</h1><p class="mut">${p}</p><div class="end">${dots(n)}<button class="primary">Lanjut</button></div>`);
+  next(() => n < 2 ? slide(n + 1) : picks());
+}
+function picks() {
+  screen(`<div style="margin:auto 0"><h1>Apa yang paling kamu butuhkan?</h1><p class="mut">Beranda disesuaikan dengan pilihanmu.</p><div class="chips">${Object.entries(PICKS).map(([k, v]) => `<button data-k="${k}" class="${ob().picks.includes(k) ? 'on' : ''}">${v}</button>`).join('')}</div></div><button class="primary">Lanjut</button>`);
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  next(() => { ob().picks = [...el.querySelectorAll('[data-k].on')].map(b => b.dataset.k); storage(); });
+}
+function storage() {
+  screen(`<div class="art">${ic('file')}</div><h1>Lindungi catatanmu</h1><p class="mut">DompetKu akan meminta browser agar datamu tidak dibersihkan otomatis. Di iPhone biasanya tanpa pop-up, dan permintaan bisa ditolak. Tetap lakukan backup.</p><div class="end"><span></span><button class="primary">Minta sekarang</button></div>`);
+  next(async () => {
+    let ok = false;
+    try { ok = await navigator.storage.persist(); } catch {}
+    el.querySelector('p').textContent = ok ? 'Disetujui browser. Backup tetap perlu.' : 'Belum disetujui browser. Rajinlah backup.';
+    el.querySelector('.primary').textContent = 'Lihat tur'; next(() => { page = 'home'; render(); tour(0); });
+  });
+}
+function tour(n) {
+  const t = document.querySelector(TOUR[n][0]);
+  if (!t) return finish();
+  scrollTo(0, 0);
+  const r = t.getBoundingClientRect(), low = r.top > innerHeight / 2;
+  screen(''); el.className = 'tour';
+  el.innerHTML = `<div class="spot" style="left:${r.left - 4}px;top:${r.top - 4}px;width:${r.width + 8}px;height:${r.height + 8}px"></div><div class="card tip" style="${low ? `bottom:${innerHeight - r.top + 16}px` : `top:${r.bottom + 16}px`}"><p>${TOUR[n][1]}</p><div class="row"><button>Lewati</button><button class="primary">${n < 2 ? 'Lanjut' : 'Selesai'}</button></div></div>`;
+  el.querySelector('button').onclick = finish;
+  next(() => n < 2 ? tour(n + 1) : finish());
+}
+function decorate() {
+  const o = ob(), view = document.querySelector('#view');
+  if (page === 'set') view.insertAdjacentHTML('beforeend', `<button class="card" style="width:100%;text-align:left" data-act="replay">${ic('info')} Lihat panduan lagi</button>`);
+  if (TIPS[page] && !o.tips[page]) view.insertAdjacentHTML('afterbegin', `<div class="card row"><span class="grow">${ic('info')} ${TIPS[page]}</span><button data-act="tipx" data-id="${page}">Oke</button></div>`);
+  if (page !== 'home') return;
+  const quick = view.querySelector('.quick');
+  [...o.picks].reverse().forEach(k => {
+    const b = quick?.querySelector(`[data-go="${k}"]`);
+    if (b) { b.classList.add('on'); quick.prepend(b); }
+  });
+  if (o.picks.includes('flow')) {
+    const h = [...view.querySelectorAll('h2')].find(x => x.textContent === 'Arus kas');
+    if (h) { const c = h.nextElementSibling; quick.after(h, c); }
+  }
+  const steps = [['Isi saldo dompet', S.wallets.some(w => w.awal), 'data-go="wallets"'], ['Catat transaksi pertama', S.tx.length, 'data-act="add"'], ['Backup pertama', S.lastBackup, 'data-act="backup"']];
+  const done = steps.filter(s => s[1]).length;
+  if (!o.noList && done < 3) quick?.insertAdjacentHTML('beforebegin', `<div class="card"><div class="row"><b>Mulai dalam 3 langkah (${done}/3)</b><button data-act="ckx">Tutup</button></div>${steps.map(([t, ok, a]) => `<button class="row" style="width:100%;margin-top:6px" ${a}><span>${t}</span>${ok ? ic('check') : ''}</button>`).join('')}</div>`);
+}
+acts.tipx = k => { ob().tips[k] = 1; save(); };
+acts.ckx = () => { ob().noList = 1; save(); };
+acts.replay = () => { S.ob = null; save(); };
+const original = render;
+render = () => {
+  original();
+  decorate();
+  if (!ob().done && !busy) { busy = true; slide(0); }
+};
+})();
+</script>
 </body>
 </html>
