@@ -10,6 +10,19 @@ const num = v => Number(String(v).replace(/\D/g, ''));
 const sum = a => a.reduce((t, x) => t + x.amt, 0);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const ICONS = {
+  home:'M3 11l9-8 9 8M5 10v10h14V10', clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18', card:'M3 6h18v12H3zM3 10h18', chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  wallet:'M3 7h15v-3H5a2 2 0 00-2 3v11a2 2 0 002 2h15V7M16 13h.01', cash:'M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6', bank:'M3 10l9-6 9 6zM6 10v8M12 10v8M18 10v8M3 20h18', phone:'M7 3h10v18H7zM11 18h2',
+  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7M12 9a3 3 0 100 6 3 3 0 000-6', eyeoff:'M3 3l18 18M10 6c7-2 12 6 12 6l-3 4M6 7c-3 2-4 5-4 5s4 7 10 7l4-1',
+  gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', alert:'M12 4l9 16H3zM12 10v4M12 17h.01', pie:'M12 3v9h9a9 9 0 11-9-9', target:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8',
+  repeat:'M4 9V7h15l-3-3M20 15v2H5l3 3', down:'M12 3v12M7 10l5 5 5-5M4 21h16', up:'M12 16V4M7 9l5-5 5 5M4 21h16', plus:'M12 5v14M5 12h14', minus:'M5 12h14', check:'M5 12l5 5 9-10',
+  edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', file:'M6 3h8l4 4v14H6zM14 3v4h4', info:'M12 3a9 9 0 100 18 9 9 0 000-18M12 11v6M12 7h.01', brush:'M14 4l6 6-9 9H5v-6zM12 6l6 6'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Object.hasOwn(ICONS, n) ? ICONS[n] : ICONS.wallet}"/></svg>`;
+const EMO = {'🏠':'home','🕘':'clock','💳':'card','📊':'chart','👁':'eye','🙈':'eyeoff','⚙':'gear','⚠':'alert','🍩':'pie','🎯':'target','🔁':'repeat','📥':'down','💾':'up','📄':'file','💰':'plus','💸':'minus','➕':'plus','✅':'check','✏':'edit','🗑':'trash','👛':'wallet','ⓘ':'info','🎨':'brush','👋':''};
+// hanya teks yang diganti, isi tag dibiarkan
+const ico = h => h.replace(new RegExp(`<[^>]*>|(${Object.keys(EMO).join('|')})\\uFE0F?`, 'gu'), (m, e) => e ? (EMO[e] ? ic(EMO[e]) : '') : m);
+
 let db, S, page = 'home', month = today().slice(0, 7), q = '', fType = '';
 const blank = () => ({v:1, wallets:['Tunai','Mandiri','BNI','GoPay','OVO','DANA'].map(n => ({id:n.toLowerCase(), nama:n, awal:0})), tx:[], budgets:{}, goals:[], subs:[], first:Date.now(), lastBackup:0});
 
@@ -116,7 +129,7 @@ const views = {
 };
 
 function render() {
-  $('#view').innerHTML = views[page]() + '<input type="file" id="file" accept=".json,.txt" hidden>';
+  $('#view').innerHTML = ico(views[page]()) + '<input type="file" id="file" accept=".json,.txt" hidden>';
   document.querySelectorAll('nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === page));
 }
 function countUp() {
@@ -129,7 +142,7 @@ function countUp() {
 let timer;
 function toast(msg, undo) {
   const t = $('#toast');
-  t.innerHTML = `<span>✅ ${esc(msg)}</span>${undo ? '<button>Urungkan</button>' : ''}`;
+  t.innerHTML = ico(`<span>✅ ${esc(msg)}</span>${undo ? '<button>Urungkan</button>' : ''}`);
   t.className = 'show';
   if (undo) t.querySelector('button').onclick = () => { undo(); t.className = ''; };
   clearTimeout(timer); timer = setTimeout(() => t.className = '', 5000);
@@ -138,7 +151,7 @@ function toast(msg, undo) {
 // Bottom sheet umum
 function sheet(html, onSave, onDelete) {
   const d = $('#sheet');
-  d.innerHTML = `<form>${html}<p class="err" role="alert"></p><div class="foot"><button type="button" class="x">Batal</button>${onDelete ? '<button type="button" class="rm">Hapus</button>' : ''}<button class="primary">Simpan</button></div></form>`;
+  d.innerHTML = ico(`<form>${html}<p class="err" role="alert"></p><div class="foot"><button type="button" class="x">Batal</button>${onDelete ? '<button type="button" class="rm">Hapus</button>' : ''}<button class="primary">Simpan</button></div></form>`);
   d.querySelector('.x').onclick = () => d.close();
   if (onDelete) d.querySelector('.rm').onclick = async () => { if (confirm('Hapus data ini?')) { onDelete(); if (await save()) d.close(); } };
   d.querySelector('form').onsubmit = async e => {
@@ -198,11 +211,27 @@ function txSheet(x = {}) {
 }
 
 function walletSheet(id) {
-  const w = S.wallets.find(x => x.id === id);
-  sheet(`<h2>Dompet</h2>${field('Nama', 'nama', w?.nama, 'text', 'required')}${money('Saldo awal (Rp)', 'awal', w?.awal)}`, f => {
-    const data = {nama: f.nama.trim(), awal: num(f.awal)};
-    if (!data.nama) return 'Nama wajib diisi.';
-    w ? Object.assign(w, data) : S.wallets.push({id: uid(), ...data});
+  const w = S.wallets.find(x => x.id === id), at = S.wallets.indexOf(w);
+  const used = w && (S.tx.some(x => x.w === w.id || x.w2 === w.id) || S.subs.some(x => x.w === w.id));
+  let icon = w?.icon || 'wallet';
+  const d = sheet(`<h2>${w ? 'Atur dompet' : 'Dompet baru'}</h2>${field('Nama', 'nama', w?.nama, 'text', 'required')}
+    <label>Ikon</label><div class="chips">${['wallet','cash','bank','card','phone','target'].map(n => `<button type="button" data-icon="${n}" class="${n === icon ? 'on' : ''}" aria-label="${n}">${ic(n)}</button>`).join('')}</div>
+    ${field('Saldo saat ini (Rp)', 'saldo', w ? bal(w) : '', 'text', 'inputmode="text"')}
+    ${w ? `<label>Urutan<select name="pos">${opts(S.wallets.map((_, i) => [String(i), `Posisi ${i + 1}`]), String(at))}</select></label>` : ''}
+    ${used ? '<p class="mut">Dompet ini punya transaksi atau langganan, jadi tidak bisa dihapus.</p>' : ''}`,
+  f => {
+    const nama = f.nama.trim();
+    if (!nama) return 'Nama wajib diisi.';
+    const saldo = (f.saldo.trim().startsWith('-') ? -1 : 1) * num(f.saldo);
+    const item = w || {id: uid(), awal: 0};
+    item.awal = saldo - (w ? bal(w) - w.awal : 0);
+    Object.assign(item, {nama, icon});
+    if (!w) S.wallets.push(item);
+    else { S.wallets.splice(at, 1); S.wallets.splice(+f.pos, 0, item); }
+  }, w && !used && S.wallets.length > 1 && (() => S.wallets.splice(at, 1)));
+  d.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => {
+    icon = b.dataset.icon;
+    d.querySelectorAll('[data-icon]').forEach(x => x.classList.toggle('on', x === b));
   });
 }
 function goalSheet(id) {
@@ -305,6 +334,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'q') { q = e.target.value; $('#list').innerHTML = filtered(); }
 });
 
+$('nav').innerHTML = ico($('nav').innerHTML);
 const open = indexedDB.open('dompetku2', 1);
 open.onupgradeneeded = () => open.result.createObjectStore('kv');
 open.onerror = () => $('#view').textContent = 'Penyimpanan browser tidak bisa dibuka. Jangan pakai mode privat.';
