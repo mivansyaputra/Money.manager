@@ -22,6 +22,7 @@
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
 <style>
+.i{width:1.15em;height:1.15em;vertical-align:-.2em}nav .i{width:24px;height:24px}.quick .i{width:22px;height:22px}
 .wc{display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:1.586;border-radius:22px;padding:16px;margin-top:12px;text-align:left;color:#fff;text-shadow:0 1px 4px #000a;background-size:cover;background-position:center}
 .wc div{display:flex;justify-content:space-between;gap:8px;font-weight:700}
 .wa{display:flex;gap:8px;margin-top:8px}.wa button{flex:1}
@@ -39,7 +40,7 @@ const paint = d => {
   const a = hex(d.c1, '#444444'), b = d.solid ? a : hex(d.c2, '#222222');
   return `background-image:linear-gradient(${Number(d.deg) || 0}deg,${a},${b})`;
 };
-const face = (w, d) => `<div><span>👛 ${esc(w.nama)}</span><span>${rp(bal(w))}</span></div><small style="color:#fff">${esc(w.nama)}</small>`;
+const face = (w, d) => `<div><span>${ic(w.icon || 'wallet')} ${esc(w.nama)}</span><span>${rp(bal(w))}</span></div><small style="color:#fff">${esc(w.nama)}</small>`;
 views.wallets = () => `<h1>Dompet</h1><div class="card"><div class="row"><small>Saldo dompet</small><button data-act="hide" aria-label="Sembunyikan nominal">${S.hide ? '🙈' : '👁️'}</button></div><b class="big" id="total" data-n="${total()}">${rp(total())}</b></div>
   ${S.wallets.map((w, i) => `<button class="wc" data-act="pick" data-id="${esc(w.id)}" style="${paint(design(w, i))}">${face(w)}</button>${open === w.id ? `<div class="wa"><button data-act="detail" data-id="${esc(w.id)}">ⓘ Detail</button><button data-act="design" data-id="${esc(w.id)}">🎨 Desain kartu</button><button data-act="wallet" data-id="${esc(w.id)}">✏️ Ubah</button></div>` : ''}`).join('')}
   <div class="chips"><button data-act="wallet">➕ Dompet baru</button></div>`;
